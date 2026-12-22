@@ -2908,36 +2908,88 @@ function runLottery(uid, stageNum, btnElement) {
     if (availableTeams.length === 0) return;
 
     const player = memberList.find(m => m.uid === uid);
-    let candidateTeams = availableTeams;
-
     const undecidedParticipants = participants.filter(p => !p[stageKey] && p.uid !== uid);
     const remainingUndecidedYabai = undecidedParticipants.filter(p => p.isYabai).length;
     const remainingUndecidedTotal = undecidedParticipants.length;
 
+    // 参加者全体のヤバい人数の目標配分（例：4チームで4人なら各1人）
+    const totalYabai = participants.filter(p => p.isYabai).length;
+    const baseTargetYabai = Math.floor(totalYabai / teams.length);
+    const extraTargetYabai = totalYabai % teams.length;
+    const targetYabai = {};
+    teams.forEach((t, idx) => {
+        targetYabai[t] = baseTargetYabai + (idx < extraTargetYabai ? 1 : 0);
+    });
+
+    let candidateTeams = availableTeams;
+
     if (player && player.isYabai) {
-        // 1. ヤバい人がまだいないチームを最優先
-        const zeroYabaiTeams = availableTeams.filter(t => yabaiCounts[t] === 0);
-        if (zeroYabaiTeams.length > 0) {
-            candidateTeams = zeroYabaiTeams;
+        // 1. 目標ヤバい人数に満たないチームを最優先
+        const underTargetTeams = availableTeams.filter(t => yabaiCounts[t] < targetYabai[t]);
+        if (underTargetTeams.length > 0) {
+            candidateTeams = underTargetTeams;
         } else {
-            // 2. 全空きチームにヤバい人がいる場合は、ヤバい人数の少ないチーム群に分散
+            // 2. 全空きチームが目標達成済みなら、ヤバい人数の少ないチーム群に分散
             const minYabai = Math.min(...availableTeams.map(t => yabaiCounts[t]));
             candidateTeams = availableTeams.filter(t => yabaiCounts[t] === minYabai);
         }
     } else if (remainingUndecidedYabai > 0) {
-        // 非ヤバい人が引く場合：まだヤバい人がいないチームの枠を塞ぎきらないように温存
-        const zeroYabaiAvailable = availableTeams.filter(t => yabaiCounts[t] === 0);
-        const reserveCount = Math.min(zeroYabaiAvailable.length, remainingUndecidedYabai);
-        const reservedTeams = new Set(zeroYabaiAvailable.slice(0, reserveCount));
+        // 非ヤバい人が引く場合：残りのヤバい人が入る枠を各チームに確保する
+        const canFitAfterPick = (pickedTeam) => {
+            const nextCounts = { ...counts, [pickedTeam]: counts[pickedTeam] + 1 };
+            if (nextCounts[pickedTeam] > maxPerTeam) return false;
 
-        const safeTeams = availableTeams.filter(t => {
-            const remainingSlots = maxPerTeam - counts[t];
-            return reservedTeams.has(t) ? remainingSlots > 1 : remainingSlots > 0;
+            // 今回のピック後に各チームへ残せるヤバい人枠の合計
+            let totalPossibleYabaiSlots = 0;
+            let totalRemainingSlots = 0;
+
+            for (const t of teams) {
+                const remSlots = maxPerTeam - nextCounts[t];
+                if (remSlots < 0) return false;
+                totalRemainingSlots += remSlots;
+
+                // すでにこのチームにいるヤバい人以外に、追加で何人ヤバい人を入れられるか
+                const maxAdditionalYabai = Math.max(0, remSlots);
+                // 目標ヤバい人数に対して不足している分（ただし空き枠上限まで）
+                const neededForTarget = Math.max(0, targetYabai[t] - yabaiCounts[t]);
+                totalPossibleYabaiSlots += Math.min(remSlots, Math.max(neededForTarget, maxAdditionalYabai));
+            }
+
+            // 残り全員が収まり、かつ残りヤバい人全員が「目標未達チーム優先」で収まるか
+            if (totalRemainingSlots < remainingUndecidedTotal) return false;
+
+            const neededYabaiSlots = teams.reduce((sum, t) => {
+                const nextRem = maxPerTeam - nextCounts[t];
+                const deficit = Math.max(0, targetYabai[t] - yabaiCounts[t]);
+                return sum + Math.min(nextRem, deficit);
+            }, 0);
+
+            // ヤバい人枠が不足するチームに非ヤバい人が入り込んで「5人埋まり」を起こさないか
+            const wouldBlockYabaiTeam =
+                yabaiCounts[pickedTeam] === 0 &&
+                nextCounts[pickedTeam] === maxPerTeam &&
+                remainingUndecidedYabai > 0;
+
+            if (wouldBlockYabaiTeam) return false;
+
+            return neededYabaiSlots <= remainingUndecidedYabai || totalPossibleYabaiSlots >= remainingUndecidedYabai;
+        };
+
+        // まずは「各チームの目標ヤバい人数分の枠を空けたまま」入れるチームを優先
+        const strictSafeTeams = availableTeams.filter(t => {
+            if (!canFitAfterPick(t)) return false;
+            const remainingSlotsAfterPick = maxPerTeam - (counts[t] + 1);
+            const neededYabaiAfterPick = Math.max(0, targetYabai[t] - yabaiCounts[t]);
+            return remainingSlotsAfterPick >= neededYabaiAfterPick;
         });
 
-        const totalSafeSlotsAfterPick = safeTeams.reduce((sum, t) => sum + (maxPerTeam - counts[t]), 0) - 1;
-        if (safeTeams.length > 0 && totalSafeSlotsAfterPick >= remainingUndecidedTotal) {
-            candidateTeams = safeTeams;
+        if (strictSafeTeams.length > 0) {
+            candidateTeams = strictSafeTeams;
+        } else {
+            const looseSafeTeams = availableTeams.filter(canFitAfterPick);
+            if (looseSafeTeams.length > 0) {
+                candidateTeams = looseSafeTeams;
+            }
         }
     }
 
