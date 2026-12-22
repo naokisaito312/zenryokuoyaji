@@ -1766,10 +1766,11 @@
 		    display: none !important;
 		}
 
-		/* ヤバい人（実力者）の名前表示（背景はそのまま・文字色のみ変更） */
+		/* ヤバい人（実力者）の名前表示（背景は透過・文字色のみ変更） */
 		.yabai-name,
 		.btn-lottery.yabai-name,
 		.btn-lottery.active.yabai-name {
+		    background: transparent !important;
 		    color: #70F8FF !important;
 		    text-shadow: 0 0 8px rgba(112, 248, 255, 0.9), 0 0 18px rgba(0, 212, 255, 0.65);
 		}
@@ -3246,6 +3247,7 @@ function renderResultPage() {
 
         return {
             name: p.name,
+			isYabai: Boolean(p.isYabai),
             isTitleHolder: p.isTitleHolder,
             weightedScore: scorerWeightedScore, // 得点王用（設定反映済）
             mvpPoint: (mvpWeightedScore + totalTeamPoints) || 0, // MVP用（設定反映済）
@@ -3305,7 +3307,7 @@ function renderResultPage() {
 
     detailsList.innerHTML = sortedParticipants.map(p => `
         <div class="details-row">
-            <div class="col-cell col-name">${p.name}</div>
+			<div class="col-cell col-name ${p.isYabai ? 'yabai-name' : ''}">${p.name}</div>
             <div class="col-cell col-stage">${p.results[0] || "0-0-0"}</div>
             <div class="col-cell col-stage">${p.results[1] || "0-0-0"}</div>
             <div class="col-cell col-stage">${p.results[2] || "0-0-0"}</div>
