@@ -1765,6 +1765,12 @@
 		#qrcode canvas[style*="display: none"] {
 		    display: none !important;
 		}
+
+		/* ヤバい人（実力者）の名前表示 */
+		.yabai-name {
+		    color: #70F8FF !important;
+		    text-shadow: 0 0 8px rgba(112, 248, 255, 0.9), 0 0 18px rgba(0, 212, 255, 0.65);
+		}
 	</style>
 </head>
 
@@ -2131,70 +2137,76 @@ let scoreSettings = {
     }
 };
 const members = [
-    { uid:  1, name: "カントク", kana: "カントク", birth: "1961/1/24" },
-    { uid:  2, name: "クロマン", kana: "クロマン", birth: "1984/6/3" },
-    { uid:  3, name: "松ちゃん", kana: "マッチャン", birth: "1984/4/8" },
-    { uid:  4, name: "遼介", kana: "リョウスケ", birth: "1982/10/29" },
-    { uid:  5, name: "ともみ", kana: "トモミ", birth: "1972/3/27" },
-    { uid:  6, name: "雄一", kana: "ユウイチ", birth: "1979/2/6" },
-    { uid:  7, name: "齋藤くん", kana: "サイトウクン", birth: "1981/12/17" },
-    { uid:  8, name: "星くん", kana: "ホシクン", birth: "1981/9/30" },
-    { uid:  9, name: "ゴーシ", kana: "ゴーシ", birth: "1980/5/16" },
-    { uid: 10, name: "瑞希", kana: "ミズキ", birth: "1992/6/13" },
-    { uid: 11, name: "東山", kana: "ヒガシヤマ", birth: "1974/3/16" },
-    { uid: 12, name: "とーちゃん", kana: "トーチャン", birth: "1979/3/12" },
-    { uid: 13, name: "調所", kana: "チョウショ", birth: "1972/6/22" },
-    { uid: 14, name: "小座間", kana: "オザマ", birth: "1976/7/27" },
-    { uid: 15, name: "神林", kana: "カンバヤシ", birth: "1975/5/14" },
-    { uid: 16, name: "大野", kana: "オオノ", birth: "1977/3/23" },
-    { uid: 17, name: "ミヤタ", kana: "ミヤタ", birth: "1981/4/11" },
-    { uid: 18, name: "宮本", kana: "ミヤモト", birth: "1976/5/15" },
-    { uid: 19, name: "唐澤", kana: "カラサワ", birth: "1979/5/25" },
-    { uid: 20, name: "大坪", kana: "オオツボ", birth: "1973/5/26" },
-    { uid: 21, name: "カワグチ", kana: "カワグチ", birth: "1982/5/3" },
-    { uid: 22, name: "福山", kana: "フクヤマ", birth: "1977/10/9" },
-    { uid: 23, name: "松本", kana: "マツモト", birth: "1980/2/27" },
-    { uid: 24, name: "mosさん", kana: "モスサン", birth: "1982/5/1" },
-    { uid: 25, name: "伊藤だいすけ", kana: "イトウダイスケ", birth: "1980/3/7" },
-    { uid: 26, name: "山本だいすけ", kana: "ヤマモトダイスケ", birth: "1978/7/18" },
-    { uid: 27, name: "山本ひろき", kana: "ヤマモトヒロキ", birth: "1978/1/20" },
-    { uid: 28, name: "薮内", kana: "ヤブウチ", birth: "1972/9/9" },
-    { uid: 29, name: "高橋", kana: "タカハシ", birth: "1966/8/10" },
-    { uid: 30, name: "西野", kana: "ニシノ", birth: "1973/1/13" },
-    { uid: 31, name: "近藤", kana: "コンドウ", birth: "1976/9/5" },
-    { uid: 32, name: "中島", kana: "ナカジマ", birth: "1986/6/6" },
-    { uid: 33, name: "なべさん", kana: "ナベサン", birth: "1967/5/11" },
-    { uid: 34, name: "橋本", kana: "ハシモト", birth: "1972/2/10" },
-    { uid: 35, name: "岡田", kana: "オカダ", birth: "1993/5/17" },
-    { uid: 36, name: "水田", kana: "ミズタ", birth: "1972/5/27" },
-    { uid: 37, name: "山浦", kana: "ヤマウラ", birth: "" },
-    { uid: 38, name: "矢沢", kana: "ヤザワ", birth: "1965/11/1" },
-    { uid: 39, name: "五十嵐", kana: "イガラシ", birth: "1982/6/25" },
-    { uid: 40, name: "荒川", kana: "アラカワ", birth: "1963/7/9" },
-    { uid: 41, name: "麻生", kana: "アソウ", birth: "" },
-    { uid: 42, name: "やまぴー", kana: "ヤマピー", birth: "" },
-    { uid: 43, name: "桑原", kana: "クワハラ", birth: "" },
-    { uid: 44, name: "つばさ", kana: "ツバサ", birth: "1999/5/3" },
-    { uid: 45, name: "ひろと", kana: "ヒロト", birth: "2000/9/11" },
-    { uid: 46, name: "浜田", kana: "ハマダ", birth: "" },
-    { uid: 47, name: "冨田", kana: "トミタ", birth: "" },
-    { uid: 48, name: "斉藤まさる", kana: "サイトウマサル", birth: "" },
-    { uid: 49, name: "富永", kana: "トミナガ", birth: "" },
-    { uid: 50, name: "きだい", kana: "ゴーシ", birth: "" },
-				{ uid: 51, name: "山下", kana: "ヤマシタ", birth: "" },
-				{ uid: 52, name: "町田", kana: "マチダ", birth: "1973/3/23" },
-				{ uid: 53, name: "つんちゃん", kana: "ツンチャン", birth: "" },
-				{ uid: 54, name: "藤崎", kana: "フジサキ", birth: "" },
-				{ uid: 55, name: "若林", kana: "ワカバヤシ", birth: "" },
-				{ uid: 56, name: "志村", kana: "シムラ", birth: "" },
-				{ uid: 57, name: "深川", kana: "フカガワ", birth: "" }
-			];
+    { uid:  1, name: "カントク", kana: "カントク", birth: "1961/1/24", isAce: false },
+    // ... 必要に応じて対象メンバーを isAce: true に設定
+    { uid: 57, name: "深川", kana: "フカガワ", birth: "", isAce: false }
+];
+const members = [
+    { uid:  1, name: "カントク", kana: "カントク", birth: "1961/1/24", isYabai: false },
+    { uid:  2, name: "クロマン", kana: "クロマン", birth: "1984/6/3", isYabai: false },
+    { uid:  3, name: "松ちゃん", kana: "マッチャン", birth: "1984/4/8", isYabai: false },
+    { uid:  4, name: "遼介", kana: "リョウスケ", birth: "1982/10/29", isYabai: false },
+    { uid:  5, name: "ともみ", kana: "トモミ", birth: "1972/3/27", isYabai: false },
+    { uid:  6, name: "雄一", kana: "ユウイチ", birth: "1979/2/6", isYabai: false },
+    { uid:  7, name: "齋藤くん", kana: "サイトウクン", birth: "1981/12/17", isYabai: false },
+    { uid:  8, name: "星くん", kana: "ホシクン", birth: "1981/9/30", isYabai: false },
+    { uid:  9, name: "ゴーシ", kana: "ゴーシ", birth: "1980/5/16", isYabai: false },
+    { uid: 10, name: "瑞希", kana: "ミズキ", birth: "1992/6/13", isYabai: false },
+    { uid: 11, name: "東山", kana: "ヒガシヤマ", birth: "1974/3/16", isYabai: false },
+    { uid: 12, name: "とーちゃん", kana: "トーチャン", birth: "1979/3/12", isYabai: false },
+    { uid: 13, name: "調所", kana: "チョウショ", birth: "1972/6/22", isYabai: false },
+    { uid: 14, name: "小座間", kana: "オザマ", birth: "1976/7/27", isYabai: false },
+    { uid: 15, name: "神林", kana: "カンバヤシ", birth: "1975/5/14", isYabai: false },
+    { uid: 16, name: "大野", kana: "オオノ", birth: "1977/3/23", isYabai: false },
+    { uid: 17, name: "ミヤタ", kana: "ミヤタ", birth: "1981/4/11", isYabai: false },
+    { uid: 18, name: "宮本", kana: "ミヤモト", birth: "1976/5/15", isYabai: false },
+    { uid: 19, name: "唐澤", kana: "カラサワ", birth: "1979/5/25", isYabai: false },
+    { uid: 20, name: "大坪", kana: "オオツボ", birth: "1973/5/26", isYabai: false },
+    { uid: 21, name: "カワグチ", kana: "カワグチ", birth: "1982/5/3", isYabai: false },
+    { uid: 22, name: "福山", kana: "フクヤマ", birth: "1977/10/9", isYabai: false },
+    { uid: 23, name: "松本", kana: "マツモト", birth: "1980/2/27", isYabai: false },
+    { uid: 24, name: "mosさん", kana: "モスサン", birth: "1982/5/1", isYabai: false },
+    { uid: 25, name: "伊藤だいすけ", kana: "イトウダイスケ", birth: "1980/3/7", isYabai: false },
+    { uid: 26, name: "山本だいすけ", kana: "ヤマモトダイスケ", birth: "1978/7/18", isYabai: false },
+    { uid: 27, name: "山本ひろき", kana: "ヤマモトヒロキ", birth: "1978/1/20", isYabai: false },
+    { uid: 28, name: "薮内", kana: "ヤブウチ", birth: "1972/9/9", isYabai: false },
+    { uid: 29, name: "高橋", kana: "タカハシ", birth: "1966/8/10", isYabai: false },
+    { uid: 30, name: "西野", kana: "ニシノ", birth: "1973/1/13", isYabai: false },
+    { uid: 31, name: "近藤", kana: "コンドウ", birth: "1976/9/5", isYabai: false },
+    { uid: 32, name: "中島", kana: "ナカジマ", birth: "1986/6/6", isYabai: false },
+    { uid: 33, name: "なべさん", kana: "ナベサン", birth: "1967/5/11", isYabai: false },
+    { uid: 34, name: "橋本", kana: "ハシモト", birth: "1972/2/10", isYabai: false },
+    { uid: 35, name: "岡田", kana: "オカダ", birth: "1993/5/17", isYabai: false },
+    { uid: 36, name: "水田", kana: "ミズタ", birth: "1972/5/27", isYabai: false },
+    { uid: 37, name: "山浦", kana: "ヤマウラ", birth: "", isYabai: false },
+    { uid: 38, name: "矢沢", kana: "ヤザワ", birth: "1965/11/1", isYabai: false },
+    { uid: 39, name: "五十嵐", kana: "イガラシ", birth: "1982/6/25", isYabai: false },
+    { uid: 40, name: "荒川", kana: "アラカワ", birth: "1963/7/9", isYabai: false },
+    { uid: 41, name: "麻生", kana: "アソウ", birth: "", isYabai: false },
+    { uid: 42, name: "やまぴー", kana: "ヤマピー", birth: "", isYabai: false },
+    { uid: 43, name: "桑原", kana: "クワハラ", birth: "", isYabai: false },
+    { uid: 44, name: "つばさ", kana: "ツバサ", birth: "1999/5/3", isYabai: false },
+    { uid: 45, name: "ひろと", kana: "ヒロト", birth: "2000/9/11", isYabai: false },
+    { uid: 46, name: "浜田", kana: "ハマダ", birth: "", isYabai: false },
+    { uid: 47, name: "冨田", kana: "トミタ", birth: "", isYabai: false },
+    { uid: 48, name: "斉藤まさる", kana: "サイトウマサル", birth: "", isYabai: false },
+    { uid: 49, name: "富永", kana: "トミナガ", birth: "", isYabai: false },
+    { uid: 50, name: "きだい", kana: "ゴーシ", birth: "", isYabai: false },
+    { uid: 51, name: "山下", kana: "ヤマシタ", birth: "", isYabai: false },
+    { uid: 52, name: "町田", kana: "マチダ", birth: "1973/3/23", isYabai: false },
+    { uid: 53, name: "つんちゃん", kana: "ツンチャン", birth: "", isYabai: false },
+    { uid: 54, name: "藤崎", kana: "フジサキ", birth: "", isYabai: false },
+    { uid: 55, name: "若林", kana: "ワカバヤシ", birth: "", isYabai: false },
+    { uid: 56, name: "志村", kana: "シムラ", birth: "", isYabai: false },
+    { uid: 57, name: "深川", kana: "フカガワ", birth: "", isYabai: false }
+];
 
 
 
 /***** 名簿のメンバー *****/
 let memberList = members.map(m => ({
 	...m,
+	isYabai: Boolean(m.isYabai),
 	isTitleHolder: false,
 	stage1: "", score1: 0,
 	stage2: "", score2: 0,
@@ -2520,7 +2532,7 @@ function renderMemberList() {
             <div class="member-info">
                 <span class="member-no">${index + 1}</span>
                 <div class="member-detail">
-                	<span class="member-name">${member.name}</span>
+                	<span class="member-name ${member.isAce ? 'yabai-name' : ''}">${member.name}</span>
                 	<span class="member-age">${ageDisplay}${birthDisplay}</span>
                 </div>
                 <button class="btn-edit" onclick="editMember(${member.uid})">✎</button>
@@ -2756,6 +2768,7 @@ function openAddModal() {
             uid: newUid,
             name: name,
             birth: birth,
+			isYabai: false,
             stage1: "", score1: 0,
             stage2: "", score2: 0,
             stage3: "", score3: 0
@@ -2790,7 +2803,9 @@ function renderStagePage(stageNum) {
             if (undecided.includes(p.uid)) {
             	btn.classList.add('active');
         	}
-        
+			
+        	const yabaiClass = p.isYabai ? ' yabai-name' : '';
+			
 			// 名前の分割
 	        const name = p.name || "??";
 
@@ -2851,7 +2866,7 @@ function renderStagePage(stageNum) {
         if (listArea) {
             const membersInTeam = participants.filter(p => p[stageKey] === t);
             listArea.innerHTML = membersInTeam.map(m => 
-                `<div class="team-member-name clickable-name" onclick="resetPlayerTeam(${m.uid}, ${stageNum})">${m.name}</div>`
+			    `<div class="team-member-name clickable-name ${m.isYabai ? 'yabai-name' : ''}" onclick="resetPlayerTeam(${m.uid}, ${stageNum})">${m.name}</div>`
             ).join("");
         }
     });
@@ -2863,53 +2878,66 @@ function renderStagePage(stageNum) {
 function runLottery(uid, stageNum, btnElement) {
     const stageKey = `stage${stageNum}`;
     const participants = memberList.filter(m => playerList.includes(m.uid));
-    
-	const teamCount = (scoreSettings.tournament && scoreSettings.tournament.teamCount) ? parseInt(scoreSettings.tournament.teamCount) : 4;
+
+    const teamCount = (scoreSettings.tournament && scoreSettings.tournament.teamCount) ? parseInt(scoreSettings.tournament.teamCount) : 4;
     const teams = teamCount === 5 ? ['A', 'B', 'C', 'D', 'E'] : ['A', 'B', 'C', 'D'];
 
     const counts = {};
-    teams.forEach(t => counts[t] = 0);
-    participants.forEach(p => { if(p[stageKey]) counts[p[stageKey]]++; });
+    const yabaiCounts = {};
+    teams.forEach(t => {
+        counts[t] = 0;
+        yabaiCounts[t] = 0;
+    });
+    participants.forEach(p => {
+        const t = p[stageKey];
+        if (t && counts[t] !== undefined) {
+            counts[t]++;
+            if (p.isYabai) yabaiCounts[t]++;
+        }
+    });
 
-    // =========================================================
-    // 【変更箇所】各チームの「残枠数」を重み（weight）として算出
-    // =========================================================
-    const maxPerTeam = 5; // 1チームあたりの定員
+    const maxPerTeam = 5;
+    const availableTeams = teams.filter(t => counts[t] < maxPerTeam);
+    if (availableTeams.length === 0) return;
+
+    const player = memberList.find(m => m.uid === uid);
+    let candidateTeams = availableTeams;
+
+    if (player && player.isYabai) {
+        // 1. ヤバい人がまだいないチームを最優先
+        const zeroYabaiTeams = availableTeams.filter(t => yabaiCounts[t] === 0);
+        if (zeroYabaiTeams.length > 0) {
+            candidateTeams = zeroYabaiTeams;
+        } else {
+            // 2. 4人以上などで全空きチームにヤバい人がいる場合は、人数が最も少ないチーム群に分散
+            const minYabai = Math.min(...availableTeams.map(t => yabaiCounts[t]));
+            candidateTeams = availableTeams.filter(t => yabaiCounts[t] === minYabai);
+        }
+    }
+
     const teamPool = [];
-
-    Object.keys(counts).forEach(team => {
+    candidateTeams.forEach(team => {
         const remainingSlots = maxPerTeam - counts[team];
-        // 残枠数の分だけ、配列にチーム名を押し込む（例: 残り3枠なら ['A', 'A', 'A']）
         for (let i = 0; i < remainingSlots; i++) {
             teamPool.push(team);
         }
     });
 
-    // 残枠が全チーム0の場合は終了
-    if (teamPool.length === 0) return;
-
-    // 残枠のプールから完全にランダムで1つ選ぶ（＝枠数に応じた重み付け抽選）
     const resultTeam = teamPool[Math.floor(Math.random() * teamPool.length)];
-    // =========================================================
-    
-    const player = memberList.find(m => m.uid === uid);
+
     player[stageKey] = resultTeam;
     saveToStorage();
 
-    // --- 演出：チーム名を表示し、色を変える ---
     btnElement.innerText = resultTeam;
     btnElement.classList.add('decided');
-    
-    // チームに応じたクラスを小文字に変換して追加 (team-a, team-b...)
     btnElement.classList.add(`team-${resultTeam.toLowerCase()}`);
-    
     btnElement.disabled = true;
 
     if (window.navigator.vibrate) window.navigator.vibrate(50);
 
     setTimeout(() => {
         renderStagePage(stageNum);
-    }, 800); 
+    }, 800);
 }
 
 // チーム分けを即座に取り消してくじ引きに戻す
@@ -2946,9 +2974,9 @@ function renderMatchArea(stageNum) {
 		const createMemberBtns = (members, teamLetter) => {
             // 通常メンバーボタン（5人まで）
             let html = members.map(m => `
-                <button class="scorer-btn" onclick="addGoalDirectly(${stageNum}, ${match.id}, ${m.uid}, '${teamLetter}')">
-                    ${m.name}
-                </button>
+				<button class="scorer-btn ${m.isYabai ? 'yabai-name' : ''}" onclick="addGoalDirectly(${stageNum}, ${match.id}, ${m.uid}, '${teamLetter}')">
+				    ${m.name}
+				</button>
             `).join("");
             
             // オウンゴールとリベンジを下の行に横並びで配置
@@ -3252,7 +3280,7 @@ function renderResultPage() {
             return `
                 <div class="ranking-item ${rankClass}">
                     <span class="rank-num">${p.displayRank}</span>
-                    <span class="rank-name">${p.name}${p.isTitleHolder ? ' 🏆' : ''}</span>
+					<span class="rank-name ${p.isYabai ? 'yabai-name' : ''}">${p.name}${p.isTitleHolder ? ' 🏆' : ''}</span>
                     <span class="rank-score">${p[isMVP ? 'mvpPoint' : 'weightedScore']}${unit}</span>
                 </div>`;
         }).join('');
@@ -3357,6 +3385,7 @@ function executeInit() {
     // 1. すべてのデータを初期状態にリセット
     memberList = members.map(m => ({
         ...m,
+		isYabai: Boolean(m.isYabai)
         isTitleHolder: false,
         stage1: "", score1: 0,
         stage2: "", score2: 0,
