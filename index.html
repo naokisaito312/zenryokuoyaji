@@ -2136,11 +2136,7 @@ let scoreSettings = {
         applyHandicap: true // 得点王計算に得点加算を適用するか
     }
 };
-const members = [
-    { uid:  1, name: "カントク", kana: "カントク", birth: "1961/1/24", isAce: false },
-    // ... 必要に応じて対象メンバーを isAce: true に設定
-    { uid: 57, name: "深川", kana: "フカガワ", birth: "", isAce: false }
-];
+
 const members = [
     { uid:  1, name: "カントク", kana: "カントク", birth: "1961/1/24", isYabai: false },
     { uid:  2, name: "クロマン", kana: "クロマン", birth: "1984/6/3", isYabai: false },
@@ -2532,7 +2528,7 @@ function renderMemberList() {
             <div class="member-info">
                 <span class="member-no">${index + 1}</span>
                 <div class="member-detail">
-                	<span class="member-name ${member.isAce ? 'yabai-name' : ''}">${member.name}</span>
+                	<span class="member-name ${member.isYabai ? 'yabai-name' : ''}">${member.name}</span>
                 	<span class="member-age">${ageDisplay}${birthDisplay}</span>
                 </div>
                 <button class="btn-edit" onclick="editMember(${member.uid})">✎</button>
@@ -3346,14 +3342,33 @@ function saveToStorage() {
 function loadFromStorage() {
     const savedData = localStorage.getItem('ZenryokuAppData');
     if (savedData) {
-        const data = JSON.parse(savedData);
-		memberList = data.memberList || memberList;
-        playerList = data.playerList || playerList;
+        let data;
+        try {
+            data = JSON.parse(savedData);
+        } catch (e) {
+            console.warn('ZenryokuAppData の読み込みに失敗しました:', e);
+            return false;
+        }
+
+        const baseMap = new Map(members.map(m => [m.uid, m]));
+        const rawMembers = Array.isArray(data.memberList) ? data.memberList : memberList;
+
+        // ★ 修正箇所：isYabai / isTitleHolder の正規化と初期定義の補完
+        memberList = rawMembers.map(m => {
+            const base = baseMap.get(m.uid);
+            return {
+                ...m,
+                isYabai: Boolean(m.isYabai ?? base?.isYabai ?? false),
+                isTitleHolder: Boolean(m.isTitleHolder)
+            };
+        });
+
+        playerList = Array.isArray(data.playerList) ? data.playerList : playerList;
         scoreSettings = data.scoreSettings || scoreSettings;
-		if (!scoreSettings.tournament) {
+        if (!scoreSettings.tournament) {
             scoreSettings.tournament = { teamCount: 4 };
         }
-        
+
         // チーム数に応じた正しいスケジュールを適用（保存データの対戦チームが一致するものがあれば引き継ぐ）
         const currentSchedule = getMatchSchedule();
         stageMatches = {
@@ -3370,7 +3385,7 @@ function loadFromStorage() {
                 return saved ? saved : { ...m, s1: 0, s2: 0, scorers: [], played: false };
             })
         };
-		return true; // 正しく修正
+        return true;
     }
     return false;
 }
@@ -3385,7 +3400,7 @@ function executeInit() {
     // 1. すべてのデータを初期状態にリセット
     memberList = members.map(m => ({
         ...m,
-		isYabai: Boolean(m.isYabai)
+		isYabai: Boolean(m.isYabai),
         isTitleHolder: false,
         stage1: "", score1: 0,
         stage2: "", score2: 0,
