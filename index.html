@@ -2910,15 +2910,34 @@ function runLottery(uid, stageNum, btnElement) {
     const player = memberList.find(m => m.uid === uid);
     let candidateTeams = availableTeams;
 
+    const undecidedParticipants = participants.filter(p => !p[stageKey] && p.uid !== uid);
+    const remainingUndecidedYabai = undecidedParticipants.filter(p => p.isYabai).length;
+    const remainingUndecidedTotal = undecidedParticipants.length;
+
     if (player && player.isYabai) {
         // 1. ヤバい人がまだいないチームを最優先
         const zeroYabaiTeams = availableTeams.filter(t => yabaiCounts[t] === 0);
         if (zeroYabaiTeams.length > 0) {
             candidateTeams = zeroYabaiTeams;
         } else {
-            // 2. 4人以上などで全空きチームにヤバい人がいる場合は、人数が最も少ないチーム群に分散
+            // 2. 全空きチームにヤバい人がいる場合は、ヤバい人数の少ないチーム群に分散
             const minYabai = Math.min(...availableTeams.map(t => yabaiCounts[t]));
             candidateTeams = availableTeams.filter(t => yabaiCounts[t] === minYabai);
+        }
+    } else if (remainingUndecidedYabai > 0) {
+        // 非ヤバい人が引く場合：まだヤバい人がいないチームの枠を塞ぎきらないように温存
+        const zeroYabaiAvailable = availableTeams.filter(t => yabaiCounts[t] === 0);
+        const reserveCount = Math.min(zeroYabaiAvailable.length, remainingUndecidedYabai);
+        const reservedTeams = new Set(zeroYabaiAvailable.slice(0, reserveCount));
+
+        const safeTeams = availableTeams.filter(t => {
+            const remainingSlots = maxPerTeam - counts[t];
+            return reservedTeams.has(t) ? remainingSlots > 1 : remainingSlots > 0;
+        });
+
+        const totalSafeSlotsAfterPick = safeTeams.reduce((sum, t) => sum + (maxPerTeam - counts[t]), 0) - 1;
+        if (safeTeams.length > 0 && totalSafeSlotsAfterPick >= remainingUndecidedTotal) {
+            candidateTeams = safeTeams;
         }
     }
 
